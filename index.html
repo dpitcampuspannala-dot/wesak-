@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vesak Card Maker with Stickers 🎇</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .sticker {
+            cursor: move;
+            user-select: none;
+            touch-action: none;
+            z-index: 20;
+        }
+        .sticker:hover {
+            outline: 2px dashed #fbbf24;
+            background-color: rgba(251, 191, 36, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-stone-900 text-stone-100 min-h-screen font-sans flex flex-col items-center justify-between p-4">
+
+    <header class="text-center my-4">
+        <h1 class="text-3xl font-bold text-amber-400 drop-shadow">ඩිජිටල් වෙසක් සුබපැතුම් පත් නිර්මාණය </h1>
+    </header>
+
+    <main class="w-full max-w-6xl flex flex-col lg:flex-row gap-6 items-center justify-center flex-1">
+       
+        <div class="w-full lg:w-1/3 bg-stone-800 p-6 rounded-2xl shadow-xl border border-stone-700 flex flex-col gap-4 max-h-[85vh] overflow-y-auto">
+           
+            <div>
+                <label class="block text-sm font-semibold text-stone-300 mb-1">1. පසුබිම් වර්ණය (Background Color)</label>
+                <input type="color" id="bgColor" value="#451a03" class="w-full h-10 rounded-lg cursor-pointer border border-stone-600 bg-transparent">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-300 mb-1">2. ලබන්නාගේ නම (To)</label>
+                <input type="text" id="toText" class="w-full p-2.5 bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 text-stone-100" placeholder="හිතවත් මිතුරා වෙත,">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-300 mb-1">3. සුබපැතුම් වැකිය (Your Message)</label>
+                <textarea id="cardText" rows="2" class="w-full p-2.5 bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 text-stone-100" placeholder="ඔබට ශ්‍රද්ධාවන්ත වෙසක් මංගල්‍යයක් වේවා!"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-300 mb-1">4. යවන්නාගේ නම (From)</label>
+                <input type="text" id="fromText" class="w-full p-2.5 bg-stone-900 border border-stone-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 text-stone-100" placeholder="මීට, ඔබේ නම">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-300 mb-1">5. අකුරු වල වර්ණය (Text Color)</label>
+                <input type="color" id="textColor" value="#fde047" class="w-full h-10 rounded-lg cursor-pointer border border-stone-600 bg-transparent">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-stone-300 mb-1">6. ස්ටිකර් එකතු කරන්න (Click to Add)</label>
+                <div id="stickerTray" class="grid grid-cols-3 gap-3 p-2.5 bg-stone-900 rounded-xl border border-stone-700">
+                    </div>
+            </div>
+
+            <button id="downloadBtn" class="w-full mt-1 bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold py-3 px-4 rounded-xl transition duration-200 shadow-md cursor-pointer">
+                කාඩ්පත බාගත කරගන්න (Download Card) 📥
+            </button>
+        </div>
+
+        <div class="w-full lg:w-2/3 flex justify-center">
+            <div id="captureArea" class="relative shadow-2xl rounded-xl overflow-hidden flex flex-col justify-between p-10 text-center" style="background-color: #451a03; width: 600px; height: 400px;">
+               
+                <div class="absolute inset-4 border-2 border-dashed border-amber-400/30 rounded-lg pointer-events-none z-10"></div>
+               
+                <div id="toDisplayOutput" class="text-left font-semibold text-lg text-amber-300/90 drop-shadow-md select-none pointer-events-none z-0">
+                    හිතවත් මිතුරා වෙත,
+                </div>
+
+                <div id="cardDisplayOutput" class="w-full font-bold text-2xl text-amber-300 drop-shadow-md select-none whitespace-pre-line pointer-events-none z-0 my-auto">
+                    ඔබට ශ්‍රද්ධාවන්ත වෙසක් මංගල්‍යයක් වේවා!
+                </div>
+
+                <div id="fromDisplayOutput" class="text-right font-semibold text-lg text-amber-300/90 drop-shadow-md select-none pointer-events-none z-0">
+                    මීට, ශාලින්ද
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center text-xs text-stone-500 my-4">
+        Vesak Greeting Card Builder © 2026 DP Education Bulathkohupitiya. All rights reserved. 
+    </footer>
+
+    <script>
+        // 🌟 100% බ්‍රවුසර් ආරක්ෂිත Base64 SVG ස්ටිකර් දත්ත (බෝධි පත්‍රය ඇතුළුව සියල්ල නිවැරදි කර ඇත)
+        const vesakStickers = [
+            { name: "Lantern 1", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,5 90,45 50,85 10,45' fill='#ff9900' stroke='#fff' stroke-width='2'/><line x1='10' y1='45' x2='90' y2='45' stroke='#fff' stroke-width='1.5'/><line x1='50' y1='5' x2='50' y2='85' stroke='#fff' stroke-width='1.5'/><circle cx='50' cy='45' r='12' fill='#ffcc00'/><path d='M30,70 L30,95 M50,85 L50,100 M70,70 L70,95' stroke='#ff3300' stroke-width='3'/></svg>` },
+            { name: "Oil Lamp", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M10,60 Q50,90 90,60 Q50,70 10,60 Z' fill='#d97706' stroke='#78350f' stroke-width='2'/><path d='M50,15 Q65,45 50,62 Q35,45 50,15 Z' fill='#f59e0b'/><path d='M50,28 Q58,45 50,62 Q42,45 50,28 Z' fill='#ef4444'/></svg>` },
+            { name: "Lotus Flower", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50,20 Q65,50 50,80 Q35,50 50,20 Z' fill='#ec4899'/><path d='M50,35 Q80,50 50,80 Q20,50 50,35 Z' fill='#f472b6'/><path d='M50,45 Q95,60 50,80 Q5,60 50,45 Z' fill='#fbcfe8'/></svg>` },
+            { name: "Vesak Lantern 2", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='30' y='25' width='40' height='40' fill='#3b82f6' stroke='#fff' stroke-width='2' transform='rotate(45 50 45)'/><path d='M30,75 L30,95 M40,75 L40,100 M50,75 L50,95 M60,75 L60,100 M70,75 L70,95' stroke='#ef4444' stroke-width='2'/></svg>` },
+            { name: "Stupa Light", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M20,80 Q50,20 80,80 Z' fill='#fde047' stroke='#ca8a04' stroke-width='2'/><rect x='45' y='10' width='10' height='15' fill='#ca8a04'/><circle cx='50' cy='8' r='4' fill='#f87171'/></svg>` },
+            { name: "Bodhi Leaf", svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50,90 C10,70 15,30 50,5 C85,30 90,70 50,90 Z' fill='#22c55e' stroke='#15803d' stroke-width='2'/></svg>` }
+        ];
+
+        const bgColorInput = document.getElementById('bgColor');
+        const cardTextInput = document.getElementById('cardText');
+        const toTextInput = document.getElementById('toText');
+        const fromTextInput = document.getElementById('fromText');
+        const textColorInput = document.getElementById('textColor');
+        
+        const captureArea = document.getElementById('captureArea');
+        const cardDisplayOutput = document.getElementById('cardDisplayOutput');
+        const toDisplayOutput = document.getElementById('toDisplayOutput');
+        const fromDisplayOutput = document.getElementById('fromDisplayOutput');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const stickerTray = document.getElementById('stickerTray');
+
+        // Render Stickers to Tray using safe Base64 encoding
+        vesakStickers.forEach(sticker => {
+            const base64Data = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(sticker.svg)));
+            const btn = document.createElement('button');
+            btn.className = "p-2 bg-stone-800 hover:bg-stone-700 rounded-lg flex justify-center transition cursor-pointer";
+            btn.innerHTML = `<img src="${base64Data}" alt="${sticker.name}" class="w-12 h-12 object-contain">`;
+            btn.onclick = () => addSticker(base64Data);
+            stickerTray.appendChild(btn);
+        });
+
+        // Live Input Synchronization
+        bgColorInput.addEventListener('input', (e) => { captureArea.style.backgroundColor = e.target.value; });
+        textColorInput.addEventListener('input', (e) => { 
+            cardDisplayOutput.style.color = e.target.value; 
+            toDisplayOutput.style.color = e.target.value;
+            fromDisplayOutput.style.color = e.target.value;
+        });
+        cardTextInput.addEventListener('input', (e) => {
+            cardDisplayOutput.innerText = e.target.value || "ඔබට ශ්‍රද්ධාවන්ත වෙසක් මංගල්‍යයක් වේවා!";
+        });
+        toTextInput.addEventListener('input', (e) => { toDisplayOutput.innerText = e.target.value || "හිතවත් මිතුරා වෙත,"; });
+        fromTextInput.addEventListener('input', (e) => { fromDisplayOutput.innerText = e.target.value || "මීට, ශාලින්ද"; });
+
+        // Add Sticker to Card
+        function addSticker(srcData) {
+            const img = document.createElement('img');
+            img.src = srcData;
+            img.className = 'sticker absolute w-24 h-24 object-contain';
+            img.setAttribute('data-src', srcData);
+            img.style.left = '250px';
+            img.style.top = '150px';
+
+            img.addEventListener('dblclick', () => { img.remove(); });
+
+            let typingTimer;
+            img.addEventListener('touchstart', () => { typingTimer = setTimeout(() => { img.remove(); }, 1000); });
+            img.addEventListener('touchend', () => { clearTimeout(typingTimer); });
+
+            makeElementDraggable(img);
+            captureArea.appendChild(img);
+        }
+
+        // Drag and Drop Logic
+        function makeElementDraggable(element) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            element.onmousedown = dragMouseDown;
+            element.ontouchstart = dragTouchStart;
+
+            function dragMouseDown(e) {
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function dragTouchStart(e) {
+                pos3 = e.touches[0].clientX;
+                pos4 = e.touches[0].clientY;
+                document.ontouchend = closeDragElement;
+                document.ontouchmove = elementTouchDrag;
+            }
+
+            function elementDrag(e) {
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                updatePosition(element.offsetTop - pos2, element.offsetLeft - pos1);
+            }
+
+            function elementTouchDrag(e) {
+                if (e.cancelable) e.preventDefault();
+                pos1 = pos3 - e.touches[0].clientX;
+                pos2 = pos4 - e.touches[0].clientY;
+                pos3 = e.touches[0].clientX;
+                pos4 = e.touches[0].clientY;
+                updatePosition(element.offsetTop - pos2, element.offsetLeft - pos1);
+            }
+
+            function updatePosition(top, left) {
+                const maxLeft = captureArea.clientWidth - element.clientWidth;
+                const maxTop = captureArea.clientHeight - element.clientHeight;
+                if (left < 0) left = 0; if (top < 0) top = 0;
+                if (left > maxLeft) left = maxLeft; if (top > maxTop) top = maxTop;
+                element.style.top = top + "px"; element.style.left = left + "px";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null; document.onmousemove = null;
+                document.ontouchend = null; document.ontouchmove = null;
+            }
+        }
+
+        // Canvas Image Creation Logic
+        downloadBtn.addEventListener('click', () => {
+            downloadBtn.innerText = "සකසමින් පවතී... ⏳";
+            downloadBtn.disabled = true;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200; 
+            canvas.height = 800;
+            const ctx = canvas.getContext('2d');
+
+            // 1. Background Fill
+            ctx.fillStyle = bgColorInput.value;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Dash Border
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.4)";
+            ctx.lineWidth = 4;
+            ctx.setLineDash([15, 10]);
+            ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
+
+            // Text Shadows setup
+            ctx.shadowColor = "rgba(0, 0, 0, 0.6)";
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetX = 4;
+            ctx.shadowOffsetY = 4;
+
+            // 3. Draw "To" Text (Top Left)
+            ctx.fillStyle = textColorInput.value;
+            ctx.font = "semibold 36px sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillText(toDisplayOutput.innerText, 80, 100);
+
+            // 4. Draw Main Message Text (Center)
+            ctx.font = "bold 48px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            
+            const text = cardDisplayOutput.innerText;
+            const lines = text.split('\n');
+            const lineHeight = 65;
+            const startY = (canvas.height / 2) - ((lines.length - 1) * lineHeight / 2);
+
+            lines.forEach((line, index) => {
+                ctx.fillText(line, canvas.width / 2, startY + (index * lineHeight));
+            });
+
+            // 5. Draw "From" Text (Bottom Right)
+            ctx.font = "semibold 36px sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(fromDisplayOutput.innerText, canvas.width - 80, canvas.height - 100);
+
+            // Reset Shadow for Stickers
+            ctx.shadowColor = "transparent";
+
+            // 6. Draw All Active Stickers
+            const stickers = document.querySelectorAll('.sticker');
+            let imagesLoaded = 0;
+
+            if (stickers.length === 0) {
+                triggerDownload(canvas);
+            } else {
+                stickers.forEach((sticker) => {
+                    const imgObj = new Image();
+                    imgObj.src = sticker.getAttribute('data-src');
+                    
+                    imgObj.onload = function() {
+                        const left = parseFloat(sticker.style.left) * 2;
+                        const top = parseFloat(sticker.style.top) * 2;
+                        const width = sticker.clientWidth * 2;
+                        const height = sticker.clientHeight * 2;
+
+                        ctx.drawImage(imgObj, left, top, width, height);
+                        imagesLoaded++;
+
+                        if (imagesLoaded === stickers.length) {
+                            triggerDownload(canvas);
+                        }
+                    };
+                    
+                    imgObj.onerror = function() {
+                        imagesLoaded++;
+                        if (imagesLoaded === stickers.length) {
+                            triggerDownload(canvas);
+                        }
+                    };
+                });
+            }
+        });
+
+        function triggerDownload(canvas) {
+            const link = document.createElement('a');
+            link.download = 'vesak-greeting-card.png';
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            downloadBtn.innerText = "කාඩ්පත බාගත කරගන්න (Download Card) 📥";
+            downloadBtn.disabled = false;
+        }
+    </script>
+</body>
+</html>
